@@ -1,0 +1,10 @@
+# Composition layer contributed by the dsh-compaction-zh bundle.
+
+# One host-plane fiber that localizes DeepSeek Harness compaction checkpoints.
+- insert:
+    - id: llm-compaction-zh
+      name: dsh-compaction-zh
+      config:
+        # 想关掉或换模式，就在 profile 的 cordis.patch.yml 里按 id 覆盖这一段。
+        enabled: true
+        mode: instruction

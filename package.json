@@ -1,0 +1,64 @@
+{
+  "name": "dsh-compaction-zh",
+  "version": "0.1.0",
+  "description": "Localize DeepSeek Harness compaction checkpoints into Chinese by rewriting the auxiliary compaction request in place, without touching harness source",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/localize.js",
+    "lib/instruction.js",
+    "lib/types/index.d.ts",
+    "lib/types/localize.d.ts",
+    "lib/types/instruction.d.ts",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node node_modules/typescript/bin/tsc -p tsconfig.json",
+    "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "test": "node node_modules/typescript/bin/tsc -p tsconfig.json && node --test tests/*.test.mjs",
+    "link-dsh": "node scripts/link-checkout.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QuanhuZeYu/dsh-compaction-zh.git"
+  },
+  "homepage": "https://github.com/QuanhuZeYu/dsh-compaction-zh#readme",
+  "bugs": {
+    "url": "https://github.com/QuanhuZeYu/dsh-compaction-zh/issues"
+  },
+  "author": "QuanhuZeYu",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "compaction",
+    "checkpoint",
+    "chinese",
+    "localization",
+    "cordis",
+    "cordis-plugin"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.4.1",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
