@@ -3,8 +3,8 @@
  *
  * 这里只做纯数据改写，不依赖任何 harness 内部模块，也不发模型调用：
  * 压缩辅助调用的请求由 `dsh-compaction-basic` 手工构造（不是 loop 构造的
- * 深冻结请求），因此它的最后一条 user 消息可以被插件在 `llm/stream` 瀑布里
- * 换成中文指令。前缀（system、tools、历史消息）保持字节不变，所以 provider
+ * 深冻结请求）。即使尾消息被冻结，也可以在 `llm/stream` 瀑布里替换
+ * `options.messages` 引用。前缀（system、tools、历史消息）保持字节不变，所以 provider
  * 的前缀缓存复用不受影响。
  *
  * 改写只在能确认「这就是压缩指令」时发生；任何不确定的情况都原样放行，
@@ -12,16 +12,21 @@
  *
  * @module dsh-compaction-zh/localize
  */
-import type { GenerateOptions, Message } from '@deepseek-ai/dsh-llm';
-/** 本地化模式：整条替换，或只替换语言规则行。 */
+import type { ContentBlock, GenerateOptions } from '@deepseek-ai/dsh-llm';
+/** 同时接受历史消息和没有持久化身份的辅助请求消息。 */
+type RequestMessage = {
+    readonly role: string;
+    readonly content: readonly ContentBlock[];
+};
+/** 本地化模式：适配默认指令，或只调整语言规则。 */
 export type LocalizeMode = 'instruction' | 'rule';
 /** 插件配置（全部字段都有默认值）。 */
 export interface CompactionZhConfig {
     /** 关掉即不安装监听器。 */
     readonly enabled: boolean;
-    /** `instruction` 整条替换；`rule` 只替换上游那条英文语言规则。 */
+    /** `instruction` 适配默认指令或整条自定义替换；`rule` 替换或补充语言规则。 */
     readonly mode: LocalizeMode;
-    /** `instruction` 模式使用的完整指令文本。 */
+    /** 内置值兼容新旧格式；其它文本在 `instruction` 模式下整条替换。 */
     readonly instruction: string;
     /** `rule` 模式使用的语言规则行（不含前导 "- "）。 */
     readonly rule: string;
@@ -49,8 +54,9 @@ export declare function resolveConfig(raw?: Record<string, unknown>): Compaction
  */
 export declare function localizeCompactionRequest(options: GenerateOptions, policy: CompactionZhConfig): LocalizeOutcome;
 /**
- * 从消息列表末尾找出压缩指令消息的位置。
+ * 只识别最后一条消息；历史中的压缩指令片段不参与改写。
  * @param messages - 请求的完整消息列表。
  * @returns 命中的下标；没有命中时返回 `undefined`。
  */
-export declare function compactionInstructionIndex(messages: readonly Message[]): number | undefined;
+export declare function compactionInstructionIndex(messages: readonly RequestMessage[]): number | undefined;
+export {};
