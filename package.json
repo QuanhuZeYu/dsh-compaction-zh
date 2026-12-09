@@ -1,6 +1,6 @@
 {
   "name": "dsh-compaction-zh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Localize DeepSeek Harness compaction checkpoints into Chinese by rewriting the auxiliary compaction request in place, without touching harness source",
   "type": "module",
   "main": "lib/index.js",
